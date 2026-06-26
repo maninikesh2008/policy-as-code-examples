@@ -1,0 +1,31 @@
+name: policy-ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  policy-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Rego formatting
+        run: |
+          docker run --rm -v ${PWD}:/work openpolicyagent/opa:latest fmt --fail /work/opa/policies /work/conftest/policies
+
+      - name: Run OPA eval smoke check
+        run: |
+          docker run --rm -v ${PWD}:/work openpolicyagent/opa:latest eval -d /work/opa "data"
+
+      - name: Run Conftest policy tests
+        run: |
+          docker run --rm -v ${PWD}:/project openpolicyagent/conftest:latest test /project
+
+      - name: Run Trivy config scan
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: config

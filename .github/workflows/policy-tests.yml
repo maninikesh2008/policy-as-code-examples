@@ -1,0 +1,12 @@
+name: policy-tests
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: OPA format check
+        run: |
+          docker run --rm -v C:\Users\Anusha\github:/work openpolicyagent/opa:latest fmt -w /work/opa/policies
